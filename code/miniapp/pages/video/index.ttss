@@ -1,0 +1,132 @@
+.search-bar {
+  margin-bottom: 20rpx;
+}
+
+.search-input {
+  height: 72rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  font-size: 28rpx;
+  box-shadow: 0 8rpx 24rpx rgba(31, 35, 41, 0.04);
+}
+
+.tip {
+  padding: 60rpx 0;
+  text-align: center;
+  color: #8a8f99;
+  font-size: 26rpx;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 120rpx 40rpx;
+  color: #6b7280;
+  font-size: 28rpx;
+  text-align: center;
+}
+
+.empty-sub {
+  font-size: 24rpx;
+  color: #a3a9b3;
+}
+
+.video-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  padding-bottom: 140rpx;
+}
+
+.video-card {
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(31, 35, 41, 0.04);
+}
+
+.video-cover {
+  width: 100%;
+  height: 360rpx;
+  background: #f2f3f5;
+}
+
+.video-cover-empty {
+  background: linear-gradient(135deg, #ffe3e7 0%, #ffe9e0 100%);
+}
+
+.video-info {
+  padding: 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.video-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #303133;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.video-meta {
+  font-size: 24rpx;
+  color: #8a8f99;
+}
+
+.player-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-box {
+  width: 92%;
+  background: #000000;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.player {
+  width: 100%;
+  height: 420rpx;
+}
+
+.player-title {
+  padding: 24rpx;
+  color: #ffffff;
+  font-size: 28rpx;
+}
+
+.publish-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16rpx 32rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: #ffffff;
+  box-shadow: 0 -8rpx 24rpx rgba(31, 35, 41, 0.06);
+}
+
+.publish-main-btn {
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #ff375f 0%, #ff6a4d 100%);
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+}

@@ -1,0 +1,26 @@
+<view class="container">
+  <view class="card">
+    <view class="row">
+      <image tt:if="{{user && user.avatarUrl}}" class="account-avatar" src="{{user.avatarUrl}}" mode="aspectFill" />
+      <view class="account-copy">
+        <view class="title">{{user ? user.nickname : '未登录'}}</view>
+        <view class="subtitle">{{user ? (profileIncomplete ? '当前为临时昵称，请同步抖音资料' : '已绑定抖音账号') : '登录后可同步偏好与浏览历史'}}</view>
+      </view>
+      <view class="status-tag">{{user ? '已登录' : '未登录'}}</view>
+    </view>
+    <button tt:if="{{!user}}" class="btn-primary" bindtap="onLogin">抖音授权登录</button>
+  </view>
+
+  <view class="card" tt:if="{{user}}">
+    <view class="menu-item" bindtap="onSyncProfile">
+      <text>同步抖音昵称与头像</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="onLogout">
+      <text>退出登录</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <privacy-popup />
+</view>

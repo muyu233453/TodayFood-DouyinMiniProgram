@@ -1,0 +1,61 @@
+{
+  "pages": [
+    "pages/draw/index",
+    "pages/mall/index",
+    "pages/video/index",
+    "pages/me/index",
+    "pages/custom-shop/index",
+    "pages/settings/index",
+    "pages/account/index",
+    "pages/publish/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "今天吃什么",
+    "navigationBarBackgroundColor": "#FF375F",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F6F7F9",
+    "backgroundTextStyle": "dark"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取你附近的店铺与菜品"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation"],
+  "tabBar": {
+    "color": "#8A8F99",
+    "selectedColor": "#FF375F",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/draw/index",
+        "text": "抽取",
+        "iconPath": "assets/tabbar/draw.png",
+        "selectedIconPath": "assets/tabbar/draw-active.png"
+      },
+      {
+        "pagePath": "pages/mall/index",
+        "text": "商城",
+        "iconPath": "assets/tabbar/mall.png",
+        "selectedIconPath": "assets/tabbar/mall-active.png"
+      },
+      {
+        "pagePath": "pages/video/index",
+        "text": "视频",
+        "iconPath": "assets/tabbar/video.png",
+        "selectedIconPath": "assets/tabbar/video-active.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/me.png",
+        "selectedIconPath": "assets/tabbar/me-active.png"
+      }
+    ]
+  },
+  "networkTimeout": {
+    "request": 15000,
+    "uploadFile": 3600000
+  }
+}

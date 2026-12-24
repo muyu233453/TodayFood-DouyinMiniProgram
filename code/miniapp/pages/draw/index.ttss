@@ -1,0 +1,234 @@
+.hero {
+  padding: 24rpx 8rpx 32rpx;
+}
+
+.hero-title {
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.hero-sub {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #8a8f99;
+}
+
+.mode-switch {
+  display: flex;
+  padding: 8rpx;
+  margin-bottom: 20rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(31, 35, 41, 0.04);
+}
+
+.mode-item {
+  flex: 1;
+  padding: 18rpx 0;
+  border-radius: 999rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #6b7280;
+}
+
+.mode-item.active {
+  background: linear-gradient(135deg, #ff375f 0%, #ff6a4d 100%);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.condition-input {
+  width: 100%;
+  height: 140rpx;
+  margin-top: 20rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  background: #f8f9fb;
+  font-size: 26rpx;
+}
+
+.location-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding: 22rpx 20rpx;
+  border-radius: 16rpx;
+  background: #f8f9fb;
+  font-size: 26rpx;
+}
+
+.location-value {
+  color: #ff375f;
+}
+
+.location-address {
+  margin-top: 10rpx;
+  padding: 0 20rpx;
+  font-size: 22rpx;
+  color: #8a8f99;
+  line-height: 1.5;
+}
+
+.result-card {
+  margin-top: 20rpx;
+  position: relative;
+}
+
+.result-badge {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #ff375f 0%, #ff6a4d 100%);
+  color: #ffffff;
+  font-size: 22rpx;
+}
+
+.result-explanation {
+  margin-bottom: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  background: #fff7e6;
+  color: #b45309;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.result-cover {
+  width: 100%;
+  height: 320rpx;
+  border-radius: 16rpx;
+  background: #f2f3f5;
+}
+
+.result-name {
+  margin-top: 20rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.result-address {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #8a8f99;
+  line-height: 1.5;
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 16rpx;
+  font-size: 26rpx;
+}
+
+.result-distance {
+  color: #ff375f;
+  font-weight: 600;
+}
+
+.result-total {
+  color: #8a8f99;
+}
+
+.btn-ghost {
+  margin-top: 20rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 16rpx;
+  background: #ffebee;
+  color: #ff375f;
+  font-size: 28rpx;
+}
+
+.cook-tutorials {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.cook-tutorial {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 16rpx;
+  border-radius: 16rpx;
+  background: #f8f9fb;
+}
+
+.cook-tutorial-cover {
+  width: 140rpx;
+  height: 100rpx;
+  border-radius: 12rpx;
+  background: #f2f3f5;
+  flex-shrink: 0;
+}
+
+.cook-tutorial-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  overflow: hidden;
+}
+
+.cook-tutorial-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #303133;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cook-tutorial-meta {
+  font-size: 24rpx;
+  color: #8a8f99;
+}
+
+.cook-tutorial-play {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff375f 0%, #ff6a4d 100%);
+  color: #ffffff;
+  font-size: 24rpx;
+  text-align: center;
+  line-height: 56rpx;
+  flex-shrink: 0;
+}
+
+.player-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-box {
+  width: 92%;
+  background: #000000;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.player {
+  width: 100%;
+  height: 420rpx;
+}
+
+.player-title {
+  padding: 24rpx;
+  color: #ffffff;
+  font-size: 28rpx;
+}

@@ -1,0 +1,48 @@
+:root {
+  /* 主题色沿用原型：#FF375F → #FF6A4D */
+  --today-eat-primary: #ff375f;
+  --today-eat-primary-light: #ff6a4d;
+  --today-eat-gradient: linear-gradient(135deg, #ff375f 0%, #ff6a4d 100%);
+  --today-eat-bg: #f5f6f8;
+
+  /* 覆盖 Element Plus 主题变量 */
+  --el-color-primary: #ff375f;
+  --el-color-primary-light-3: #ff6a7f;
+  --el-color-primary-light-5: #ff9bab;
+  --el-color-primary-light-7: #ffc3cc;
+  --el-color-primary-light-8: #ffd7dd;
+  --el-color-primary-light-9: #ffebee;
+  --el-color-primary-dark-2: #cc2c4c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #1f2329;
+  background: var(--today-eat-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-card {
+  border-radius: 12px;
+}
+
+.page-title {
+  font-size: 15px;
+  font-weight: 600;
+}

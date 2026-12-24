@@ -1,0 +1,23 @@
+<view class="container">
+  <view class="header-tip">手动添加扫描不到的饭店或路边商贩，它们会和附近店铺一起参与“今天想吃什么”抽取。</view>
+
+  <view class="card add-card">
+    <input class="field" value="{{name}}" placeholder="店铺名称（必填）" bindinput="onNameInput" />
+    <input class="field" value="{{address}}" placeholder="地址（选填）" bindinput="onAddressInput" />
+    <input class="field" value="{{remark}}" placeholder="备注（选填）" bindinput="onRemarkInput" />
+    <button class="btn-primary" bindtap="onAdd">添加</button>
+  </view>
+
+  <view tt:if="{{loading}}" class="tip">加载中…</view>
+  <view tt:elif="{{!shops.length}}" class="empty">暂无自定义店铺，上方添加一个吧</view>
+  <view tt:else class="shop-list">
+    <view class="card shop-item" tt:for="{{shops}}" tt:key="id">
+      <view class="shop-info">
+        <view class="shop-name">{{item.name}}</view>
+        <view tt:if="{{item.address}}" class="shop-address">{{item.address}}</view>
+        <view tt:if="{{item.remark}}" class="shop-remark">{{item.remark}}</view>
+      </view>
+      <view class="shop-del" bindtap="onDelete" data-id="{{item.id}}">删除</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "今天吃什么",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/index"
+  }
+}

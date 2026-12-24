@@ -1,0 +1,27 @@
+<view class="container">
+  <view class="location-bar" bindtap="retryLocate">
+    <text class="location-icon">📍</text>
+    <text class="location-text">{{locationText}}</text>
+    <text class="location-action">重新定位</text>
+  </view>
+
+  <view tt:if="{{loading}}" class="tip">附近店铺加载中…</view>
+  <view tt:elif="{{!shops.length}}" class="empty">
+    <view>附近暂无店铺</view>
+    <view class="empty-sub">请在抽取页完成定位后自动扫描，或点击上方重新定位</view>
+  </view>
+  <view tt:else class="shop-list">
+    <view class="shop-card" tt:for="{{shops}}" tt:key="id">
+      <image tt:if="{{item.coverUrl}}" class="shop-cover" src="{{item.coverUrl}}" mode="aspectFill" />
+      <view class="shop-info">
+        <view class="shop-name">{{item.name}}</view>
+        <view class="shop-address">{{item.address}}</view>
+        <view class="shop-meta">
+          <text tt:if="{{item.distanceText}}" class="distance">{{item.distanceText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <privacy-popup />
+</view>

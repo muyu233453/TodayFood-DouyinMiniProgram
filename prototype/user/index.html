@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今天吃什么 · 用户端原型（抖音小程序）</title>
+  <link rel="stylesheet" href="../assets/base.css" />
+  <link rel="stylesheet" href="../assets/user.css" />
+</head>
+<body class="user-page">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="right">抖音小程序 · 5G ▮▮▮</span>
+    </div>
+    <main id="app"></main>
+    <nav class="tabbar" id="tabbar"></nav>
+    <div class="overlay" id="overlay"></div>
+  </div>
+
+  <aside class="stage-note">
+    <h2>用户端 · 首版 + 二期</h2>
+    <p>四个 Tab：抽取、商城、教程、我的。覆盖抽取双模式、定位与区域降级、偏好双入口、浏览历史、账号管理，以及二期教程浏览、搜索、发布与审核状态。</p>
+    <h4>建议按此顺序体验</h4>
+    <ul>
+      <li>点“开始抽取”，看结果页的店铺列表与“再抽一次”</li>
+      <li>切到“做饭”模式，抽一次教程并进详情页</li>
+      <li>“自定义”输入“刚拔牙，只能吃软的”，解析后再抽</li>
+      <li>教程 Tab 搜索“粥”，再点右上角 ＋ 发布一条</li>
+      <li>我的 → 浏览历史（店铺 / 视频）、设置 → 账号管理</li>
+    </ul>
+    <h4>说明</h4>
+    <ul>
+      <li>发布后进入待审核，可在“我的发布”查看与删除</li>
+      <li>团购跳转、视频播放为模拟</li>
+    </ul>
+    <a class="back-link" href="../index.html">← 返回原型导航</a>
+  </aside>
+
+  <script src="../data/mock-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

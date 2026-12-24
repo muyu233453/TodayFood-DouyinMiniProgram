@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "账号",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/index"
+  }
+}

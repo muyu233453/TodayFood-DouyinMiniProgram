@@ -1,0 +1,19 @@
+.account-avatar {
+  width: 88rpx;
+  height: 88rpx;
+  margin-right: 20rpx;
+  border-radius: 28rpx;
+  background: #f1f2f5;
+}
+
+.account-copy {
+  flex: 1;
+}
+
+.status-tag {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: #ffebee;
+  color: #ff375f;
+  font-size: 22rpx;
+}

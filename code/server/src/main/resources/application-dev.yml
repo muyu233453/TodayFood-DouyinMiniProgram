@@ -1,0 +1,9 @@
+# 本地开发环境：连接本机 Docker 中的 MySQL / Redis / MinIO
+app:
+  douyin:
+    # 本地开发用 AppSecret；通过 server 目录下的 .env 注入，勿提交到版本库
+    secret: ${DOUYIN_SECRET:}
+logging:
+  level:
+    com.todayeat: debug
+    com.todayeat.module: debug

@@ -1,0 +1,11 @@
+# 生产环境：敏感配置由环境变量注入，日志写入挂载目录
+logging:
+  file:
+    name: ${LOG_PATH:logs}/today-eat-server.log
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 30
+      total-size-cap: 2GB
+  level:
+    com.todayeat: info

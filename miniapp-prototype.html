@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>今天吃什么 · 交互原型</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --brand: #ff375f;
+    --brand-2: #ff6a4d;
+    --bg: #f6f7f9;
+    --text: #1f2329;
+    --text-2: #303133;
+    --muted: #8a8f99;
+    --muted-2: #a3a9b3;
+    --line: #f0f2f5;
+    --card: #ffffff;
+    --shadow: 0 8px 24px rgba(31, 35, 41, 0.06);
+  }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: radial-gradient(1200px 600px at 50% -10%, #ffe3e9 0%, #f3f4f7 45%, #eceef2 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  .stage-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: #6b7280;
+    letter-spacing: .5px;
+  }
+  .stage-brand b { color: var(--brand); font-size: 16px; }
+
+  /* ===== 手机外壳 ===== */
+  .device {
+    position: relative;
+    width: 390px;
+    max-width: 100%;
+    height: min(844px, calc(100vh - 110px));
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border-radius: 44px;
+    border: 10px solid #101216;
+    box-shadow: 0 30px 80px rgba(16, 18, 22, .28), 0 2px 0 rgba(255,255,255,.35) inset;
+    overflow: hidden;
+  }
+  .notch {
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    width: 118px; height: 26px;
+    background: #101216;
+    border-radius: 0 0 18px 18px;
+    z-index: 30;
+  }
+  .statusbar {
+    flex: 0 0 46px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 26px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: #fff;
+  }
+  .sb-right { display: flex; align-items: center; gap: 5px; }
+  .sb-bar { display: inline-flex; gap: 2px; align-items: flex-end; }
+  .sb-bar i { display: block; width: 3px; background: #1f2329; border-radius: 1px; }
+  .sb-bar i:nth-child(1) { height: 5px; }
+  .sb-bar i:nth-child(2) { height: 8px; }
+  .sb-bar i:nth-child(3) { height: 11px; }
+  .sb-bar i:nth-child(4) { height: 14px; }
+  .sb-battery {
+    width: 22px; height: 11px;
+    border: 1px solid #1f2329;
+    border-radius: 3px;
+    position: relative;
+    padding: 1px;
+  }
+  .sb-battery::after {
+    content: "";
+    position: absolute;
+    right: -4px; top: 3px;
+    width: 2px; height: 5px;
+    background: #1f2329;
+    border-radius: 0 1px 1px 0;
+  }
+  .sb-battery span { display: block; height: 100%; width: 78%; background: #1f2329; border-radius: 1px; }
+
+  /* ===== 导航栏 ===== */
+  .navbar {
+    flex: 0 0 44px;
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .nav-back {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .nav-back.show { opacity: 1; }
+  .nav-title { text-align: center; font-size: 16px; letter-spacing: .5px; }
+  .nav-extra {
+    width: 44px; text-align: center;
+    font-size: 12px; opacity: .9;
+  }
+
+  /* ===== 内容区 ===== */
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--bg);
+    padding: 16px 16px 24px;
+    scrollbar-width: thin;
+  }
+  .screen::-webkit-scrollbar { width: 0; }
+  .page-enter { animation: pageIn .22s ease both; }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ===== 底部页签 ===== */
+  .tabbar {
+    flex: 0 0 58px;
+    display: flex;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    padding-bottom: 4px;
+  }
+  .tabbar.hidden { display: none; }
+  .tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .15s, transform .15s;
+  }
+  .tab-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .tab-item.active { color: var(--brand); font-weight: 600; }
+  .tab-item:active { transform: scale(.94); }
+
+  /* ===== 通用组件 ===== */
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 12px; }
+  .title { font-size: 16px; font-weight: 600; }
+  .subtitle { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .hero { padding: 6px 4px 14px; }
+  .hero-title { font-size: 22px; font-weight: 700; }
+  .hero-sub { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+  .btn-primary {
+    width: 100%;
+    margin-top: 14px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 46px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(255, 55, 95, .24);
+    transition: transform .12s, box-shadow .12s, opacity .12s;
+  }
+  .btn-primary:active { transform: scale(.985); }
+  .btn-primary[disabled] { opacity: .65; cursor: default; box-shadow: none; }
+  .btn-ghost {
+    width: 100%;
+    margin-top: 12px;
+    border: 1px solid #ffc3cc;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--brand);
+    font-size: 14px;
+    line-height: 42px;
+    cursor: pointer;
+  }
+
+  .mode-switch {
+    display: flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .mode-item {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 999px;
+    text-align: center;
+    font-size: 14px;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .mode-item.active {
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .location-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: #f8f9fb;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .location-value { color: var(--brand); max-width: 62%; text-align: right; }
+  .location-address { margin-top: 6px; padding: 0 4px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  .condition-input {
+    width: 100%;
+    height: 74px;
+    margin-top: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #f8f9fb;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    resize: none;
+    outline: none;
+    line-height: 1.6;
+  }
+  .condition-input::placeholder { color: var(--muted-2); }
+
+  /* 抽取结果 */
+  .result-card { position: relative; margin-top: 12px; animation: pageIn .24s ease both; }
+  .result-badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff;
+    font-size: 11px;
+  }
+  .result-explanation {
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #fff7e6;
+    color: #b45309;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .cover {
+    width: 100%;
+    height: 150px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    background: linear-gradient(135deg, #ffe1e7 0%, #ffece2 100%);
+  }
+  .cover.small { width: 72px; height: 56px; border-radius: 10px; font-size: 26px; flex: none; }
+  .result-name { margin-top: 12px; font-size: 18px; font-weight: 700; }
+  .result-address { margin-top: 5px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .result-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; }
+  .result-distance { color: var(--brand); font-weight: 600; }
+  .result-total { color: var(--muted); }
+
+  .tutorial-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .tutorial-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 12px;
+    background: #f8f9fb;
+    cursor: pointer;
+  }
+  .tutorial-item:active { background: #f1f3f6; }
+  .tutorial-info { flex: 1; min-width: 0; }
+  .tutorial-title { font-size: 13px; font-weight: 600; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tutorial-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .play-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; flex: none;
+  }
+
+  /* 商城 */
+  .shop-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .shop-card {
+    display: flex; gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .shop-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+  .shop-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shop-address { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shop-distance { font-size: 12px; color: var(--brand); }
+
+  .skeleton { height: 80px; border-radius: 14px; background: linear-gradient(90deg, #eef0f3 25%, #f6f7f9 37%, #eef0f3 63%); background-size: 400% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  .tip { padding: 36px 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+  /* 视频 */
+  .search-bar { display: flex; gap: 8px; align-items: center; }
+  .search-input {
+    flex: 1; height: 38px; padding: 0 14px;
+    border: none; border-radius: 999px;
+    background: #fff; font-size: 13px; outline: none;
+    box-shadow: var(--shadow);
+    font-family: inherit;
+  }
+  .video-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .video-card {
+    display: flex; gap: 12px;
+    padding: 10px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform .12s;
+  }
+  .video-card:active { transform: scale(.99); }
+  .video-cover {
+    width: 104px; height: 66px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    background: linear-gradient(135deg, #ffe1e7 0%, #ffece2 100%);
+    position: relative;
+    flex: none;
+  }
+  .video-cover::after {
+    content: "▶";
+    position: absolute;
+    right: 6px; bottom: 4px;
+    font-size: 9px;
+    color: #fff;
+    background: rgba(0,0,0,.45);
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    padding-left: 1px;
+  }
+  .video-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+  .video-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .video-meta { font-size: 11px; color: var(--muted); }
+  .video-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #ffebee; color: var(--brand); font-size: 10px; }
+
+  .sticky-footer { position: sticky; bottom: 0; padding-top: 12px; background: linear-gradient(180deg, rgba(246,247,249,0) 0%, var(--bg) 40%); }
+
+  /* 我的 / 账号 */
+  .profile {
+    display: flex; align-items: center; gap: 12px;
+    padding: 18px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff;
+    box-shadow: 0 12px 26px rgba(255, 55, 95, .26);
+  }
+  .avatar {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex: none;
+  }
+  .profile-info { flex: 1; }
+  .profile-name { font-size: 16px; font-weight: 600; }
+  .profile-sub { margin-top: 4px; font-size: 11px; opacity: .88; }
+  .profile-action {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.2);
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .menu { background: #fff; border-radius: 18px; padding: 0 16px; box-shadow: var(--shadow); }
+  .menu-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-arrow { color: #c3c8d0; font-size: 16px; }
+  .menu-extra { color: var(--muted); font-size: 12px; margin-right: 6px; }
+  .placeholder-tip { margin-top: 14px; text-align: center; font-size: 11px; color: var(--muted-2); line-height: 1.7; }
+
+  /* 表单 */
+  .form-group { margin-bottom: 14px; }
+  .form-label { margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .form-input {
+    width: 100%; height: 42px; padding: 0 12px;
+    border: none; border-radius: 10px;
+    background: #fff; font-size: 14px; outline: none;
+    box-shadow: var(--shadow);
+    font-family: inherit;
+  }
+  .picker-box {
+    min-height: 44px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .picker-box.selected { color: var(--text-2); }
+  .publish-tip { margin-top: 12px; text-align: center; font-size: 11px; color: var(--muted-2); }
+
+  /* 打卡/小卡池 */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { padding: 5px 12px; border-radius: 999px; background: #ffebee; color: var(--brand); font-size: 12px; }
+  .shop-mini {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .link-danger { color: var(--brand); font-size: 12px; cursor: pointer; }
+
+  /* ===== 弹层 ===== */
+  .mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 17, 21, .55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 22px;
+    z-index: 60;
+    animation: fadeIn .18s ease both;
+  }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  .dialog {
+    width: 100%;
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px 18px 16px;
+    animation: popIn .2s ease both;
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(.94) translateY(6px); } to { opacity: 1; transform: none; } }
+  .dialog-title { font-size: 16px; font-weight: 600; text-align: center; }
+  .dialog-body { margin-top: 12px; font-size: 13px; color: #60646c; line-height: 1.7; }
+  .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .dialog-btn {
+    flex: 1;
+    border: none;
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 40px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .dialog-btn.cancel { background: #f0f2f5; color: #60646c; }
+  .dialog-btn.ok { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%); color: #fff; }
+  .dialog-btn.single { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%); color: #fff; }
+
+  .option-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f8f9fb;
+    margin-top: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .option-item:active { background: #f1f3f6; }
+  .option-meta { color: var(--muted); font-size: 11px; }
+
+  /* 播放器 */
+  .player-mask {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.82);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 70;
+    animation: fadeIn .18s ease both;
+  }
+  .player-box { width: 88%; border-radius: 16px; overflow: hidden; background: #000; }
+  .player-stage {
+    height: 190px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+    background: linear-gradient(135deg, #3a1b23 0%, #1b1d22 100%);
+    position: relative;
+    cursor: pointer;
+  }
+  .player-stage .big-play {
+    position: absolute;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff;
+  }
+  .player-controls { padding: 12px; }
+  .player-title { color: #fff; font-size: 13px; margin-bottom: 10px; }
+  .progress-row { display: flex; align-items: center; gap: 8px; }
+  .progress { flex: 1; height: 4px; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand) 0%, var(--brand-2) 100%); }
+  .time { color: rgba(255,255,255,.72); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .player-close { margin-top: 10px; text-align: center; color: #fff; font-size: 12px; opacity: .8; cursor: pointer; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    left: 50%; bottom: 96px;
+    transform: translate(-50%, 12px);
+    max-width: 78vw;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(20, 22, 26, .86);
+    color: #fff;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 90;
+    text-align: center;
+    line-height: 1.5;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .stage-tip { margin: 0; font-size: 12px; color: #8d94a0; text-align: center; line-height: 1.7; }
+  @media (max-height: 720px) {
+    .device { height: calc(100vh - 70px); min-height: 540px; }
+    .stage-tip { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage-brand"><b>今天吃什么</b><span>· 小程序交互原型</span></div>
+
+  <div class="device">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span id="clock">9:41</span>
+      <span class="sb-right">
+        <span class="sb-bar"><i></i><i></i><i></i><i></i></span>
+        <span style="font-size:11px">5G</span>
+        <span class="sb-battery"><span></span></span>
+      </span>
+    </div>
+    <div class="navbar">
+      <div class="nav-back" id="navBack" onclick="App.back()">‹</div>
+      <div class="nav-title" id="navTitle">今天吃什么</div>
+      <div class="nav-extra"></div>
+    </div>
+    <div class="screen" id="screen"></div>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+
+  <p class="stage-tip">点击底部页签切换页面 · 抽取 / 商城 / 视频 / 我的 · 数据为演示数据</p>
+
+  <div id="toast"></div>
+  <div id="overlay"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= 图标 ================= */
+  const ICON = {
+    draw: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.35" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.35" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.35" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.35" fill="currentColor" stroke="none"/></svg>',
+    mall: '<svg viewBox="0 0 24 24"><path d="M4.8 8.2h14.4l-1 10.3a2 2 0 0 1-2 1.8H7.8a2 2 0 0 1-2-1.8L4.8 8.2Z"/><path d="M8.6 8.2V7a3.4 3.4 0 0 1 6.8 0v1.2"/></svg>',
+    video: '<svg viewBox="0 0 24 24"><rect x="3" y="5.4" width="18" height="13.2" rx="3"/><path d="M10.3 9.2l4.4 2.8-4.4 2.8V9.2Z" fill="currentColor" stroke="none"/></svg>',
+    me: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.4c0-3.6 3.2-6 7.2-6s7.2 2.4 7.2 6"/></svg>'
+  };
+
+  /* ================= 演示数据 ================= */
+  const SHOPS = [
+    { id: 1, name: "老盛昌汤包馆", address: "黄浦区南京东路 288 号", distance: "320m", emoji: "🥟", kind: "本帮菜" },
+    { id: 2, name: "太二酸菜鱼", address: "黄浦区人民广场来福士 4F", distance: "480m", emoji: "🐟", kind: "川菜" },
+    { id: 3, name: "和府捞面", address: "黄浦区西藏中路 168 号", distance: "610m", emoji: "🍜", kind: "面食" },
+    { id: 4, name: "老乡鸡", address: "黄浦区九江路 399 号", distance: "750m", emoji: "🍗", kind: "家常菜" },
+    { id: 5, name: "新雅粤菜馆", address: "黄浦区南京东路 719 号", distance: "880m", emoji: "🥘", kind: "粤菜" },
+    { id: 6, name: "小杨生煎", address: "黄浦区吴江路 54 号", distance: "1.1km", emoji: "🥠", kind: "小吃" }
+  ];
+
+  const DISHES = [
+    { id: 6, name: "番茄炒蛋", emoji: "🍅", tutorials: [
+      { id: 11, title: "3 分钟快手番茄炒蛋", author: "运营", duration: "03:20" },
+      { id: 12, title: "饭店同款番茄炒蛋", author: "小食光", duration: "06:05" }
+    ]},
+    { id: 7, name: "红烧肉", emoji: "🍖", tutorials: [
+      { id: 13, title: "零失败红烧肉", author: "运营", duration: "08:40" },
+      { id: 14, title: "少油版红烧肉", author: "阿妙", duration: "05:12" }
+    ]},
+    { id: 8, name: "清蒸鲈鱼", emoji: "🐟", tutorials: [
+      { id: 15, title: "清蒸鲈鱼不腥的秘诀", author: "运营", duration: "07:02" }
+    ]},
+    { id: 9, name: "小米粥", emoji: "🥣", tutorials: [
+      { id: 16, title: "熬出米油的小米粥", author: "运营", duration: "04:36" }
+    ]}
+  ];
+
+  const VIDEOS = [
+    { id: 1, title: "3 分钟快手番茄炒蛋", dish: "番茄炒蛋", author: "运营", emoji: "🍅", duration: "03:20" },
+    { id: 2, title: "零失败红烧肉", dish: "红烧肉", author: "运营", emoji: "🍖", duration: "08:40" },
+    { id: 3, title: "清蒸鲈鱼不腥的秘诀", dish: "清蒸鲈鱼", author: "运营", emoji: "🐟", duration: "07:02" },
+    { id: 4, title: "熬出米油的小米粥", dish: "小米粥", author: "运营", emoji: "🥣", duration: "04:36" },
+    { id: 5, title: "饭店同款番茄炒蛋", dish: "番茄炒蛋", author: "小食光", emoji: "🍳", duration: "06:05" }
+  ];
+
+  const LOCATION = { city: "上海市", district: "黄浦区", address: "黄浦区南京东路街道人民大道 200 号" };
+
+  /* ================= 状态 ================= */
+  const state = {
+    tab: "draw",
+    stack: [],
+    mode: "meal",
+    condition: "",
+    locating: false,
+    location: null,
+    drawing: false,
+    result: null,
+    shopLoading: false,
+    keyword: "",
+    user: { logged: true, nickname: "小食光", avatar: "🙂" },
+    customShops: [
+      { id: 1, name: "楼下沙县小吃", address: "公司楼下 1F" },
+      { id: 2, name: "食堂二楼麻辣烫", address: "园区 B 栋" }
+    ],
+    publish: { title: "", dish: "", video: null, cover: null },
+    player: null
+  };
+
+  const TITLES = {
+    draw: "今天吃什么",
+    mall: "商城",
+    video: "视频",
+    me: "我的",
+    publish: "发布教程",
+    account: "账号",
+    customshop: "自定义卡池",
+    settings: "设置"
+  };
+
+  const screen = document.getElementById("screen");
+  const tabbar = document.getElementById("tabbar");
+  const navTitle = document.getElementById("navTitle");
+  const navBack = document.getElementById("navBack");
+  const overlay = document.getElementById("overlay");
+  const toastEl = document.getElementById("toast");
+
+  /* ================= 工具 ================= */
+  let toastTimer = null;
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  function openDialog(html) {
+    overlay.innerHTML = '<div class="mask" onclick="App.closeOverlay(event)"><div class="dialog" onclick="event.stopPropagation()">' + html + "</div></div>";
+  }
+  function closeOverlay(e) {
+    if (e && e.target && e.target.closest && e.target.closest(".dialog")) return;
+    overlay.innerHTML = "";
+  }
+
+  function currentPage() {
+    return state.stack.length ? state.stack[state.stack.length - 1] : state.tab;
+  }
+
+  const pad = (n) => (n < 10 ? "0" + n : "" + n);
+
+  /* ================= 各页面模板 ================= */
+  function drawPage() {
+    const isMeal = state.mode === "meal";
+    let resultHtml = "";
+    if (state.result && state.result.type === "shop") {
+      const shop = state.result.shop;
+      resultHtml =
+        '<div class="card result-card">' +
+          '<div class="result-badge">抽中了</div>' +
+          (state.result.explanation ? '<div class="result-explanation">' + state.result.explanation + "</div>" : "") +
+          '<div class="cover">' + shop.emoji + "</div>" +
+          '<div class="result-name">' + shop.name + "</div>" +
+          '<div class="result-address">' + shop.address + "</div>" +
+          '<div class="result-meta"><span class="result-distance">距你 ' + shop.distance + '</span><span class="result-total">附近共 ' + SHOPS.length + " 家</span></div>" +
+          '<button class="btn-ghost" onclick="App.copyGroupon()">复制团购链接</button>' +
+        "</div>";
+    } else if (state.result && state.result.type === "dish") {
+      const dish = state.result.dish;
+      resultHtml =
+        '<div class="card result-card">' +
+          '<div class="result-badge">抽中了</div>' +
+          (state.result.explanation ? '<div class="result-explanation">' + state.result.explanation + "</div>" : "") +
+          '<div class="cover">' + dish.emoji + "</div>" +
+          '<div class="result-name">' + dish.name + "</div>" +
+          '<div class="result-total" style="font-size:12px;color:#8a8f99">共 ' + dish.tutorials.length + " 个教程</div>" +
+          '<div class="tutorial-list">' + dish.tutorials.map((t) =>
+            '<div class="tutorial-item" onclick="App.playVideo(' + t.id + ",'" + t.title + "','" + t.duration + "','" + dish.emoji + "')" + '">' +
+              '<div class="cover small">' + dish.emoji + "</div>" +
+              '<div class="tutorial-info"><div class="tutorial-title">' + t.title + '</div><div class="tutorial-meta">' + t.author + " · " + t.duration + "</div></div>" +
+              '<div class="play-dot">▶</div>' +
+            "</div>").join("") +
+          "</div>" +
+        "</div>";
+    }
+    return '<div class="page-enter">' +
+      '<div class="hero"><div class="hero-title">今天吃什么？</div><div class="hero-sub">选个模式，剩下的交给我们</div></div>' +
+      '<div class="mode-switch">' +
+        '<div class="mode-item ' + (isMeal ? "active" : "") + '" onclick="App.switchMode(\'meal\')">点餐</div>' +
+        '<div class="mode-item ' + (!isMeal ? "active" : "") + '" onclick="App.switchMode(\'cook\')">做饭</div>' +
+      "</div>" +
+      '<div class="card">' +
+        '<div class="title">' + (isMeal ? "今天想吃什么" : "今天想做什么") + "</div>" +
+        '<div class="subtitle">' + (isMeal ? "先定位当前城市，再输入状态、忌口或心情" : "输入状态、忌口或心情，直接开抽") + "</div>" +
+        (isMeal ? (
+          '<div class="location-row" onclick="App.locate(true)">' +
+            "<span>当前位置</span>" +
+            '<span class="location-value">' + (state.locating ? "定位中…" : (state.location ? state.location.city + " · " + state.location.district : "点击定位")) + "</span>" +
+          "</div>" +
+          (state.location && !state.locating ? '<div class="location-address">' + state.location.address + "</div>" : "")
+        ) : "") +
+        '<textarea class="condition-input" id="conditionInput" placeholder="说说你的条件（选填），如：不吃辣、想吃点清淡的" oninput="App.setCondition(this.value)">' + state.condition + "</textarea>" +
+        '<button class="btn-primary" ' + (state.drawing ? "disabled" : "") + ' onclick="App.draw()">' +
+          (state.drawing ? "抽取中…" : (state.result ? "再抽一次" : "开始抽取")) +
+        "</button>" +
+      "</div>" +
+      resultHtml +
+    "</div>";
+  }
+
+  function mallPage() {
+    let listHtml = "";
+    if (state.shopLoading) {
+      listHtml = '<div class="shop-list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
+    } else {
+      listHtml = '<div class="shop-list">' + SHOPS.map((s) =>
+        '<div class="shop-card">' +
+          '<div class="cover small">' + s.emoji + "</div>" +
+          '<div class="shop-info"><div class="shop-name">' + s.name + "</div>" +
+          '<div class="shop-address">' + s.address + "</div>" +
+          '<div class="shop-distance">距你 ' + s.distance + " · " + s.kind + "</div></div>" +
+        "</div>").join("") + "</div>";
+    }
+    return '<div class="page-enter">' +
+      '<div class="location-row" onclick="App.locate(true)">' +
+        "<span>📍 当前定位</span>" +
+        '<span class="location-value">' + (state.shopLoading ? "定位中…" : (state.location ? state.location.city + " · " + state.location.district : "点击定位")) + "</span>" +
+      "</div>" +
+      listHtml +
+    "</div>";
+  }
+
+  function videoPage() {
+    const kw = state.keyword.trim();
+    const list = VIDEOS.filter((v) => !kw || (v.title + v.dish).indexOf(kw) >= 0);
+    const listHtml = list.length
+      ? list.map((v) =>
+          '<div class="video-card" onclick="App.playVideo(' + v.id + ",'" + v.title + "','" + v.duration + "','" + v.emoji + "')" + '">' +
+            '<div class="video-cover">' + v.emoji + "</div>" +
+            '<div class="video-info"><div class="video-title">' + v.title + "</div>" +
+            '<div class="video-meta"><span class="video-tag">' + v.dish + "</span> " + v.author + " · " + v.duration + "</div></div>" +
+          "</div>").join("")
+      : '<div class="tip">' + (kw ? "未找到相关视频" : "暂无视频") + "</div>";
+    return '<div class="page-enter">' +
+      '<div class="search-bar"><input class="search-input" id="searchInput" placeholder="搜索视频标题或菜名" value="' + state.keyword + '" oninput="App.setKeyword(this.value)" /></div>' +
+      '<div class="video-list" id="videoList">' + listHtml + "</div>" +
+      '<div class="sticky-footer"><button class="btn-primary" onclick="App.go(\'publish\')">＋ 发布教程视频</button></div>' +
+    "</div>";
+  }
+
+  function mePage() {
+    const u = state.user;
+    return '<div class="page-enter">' +
+      '<div class="profile">' +
+        '<div class="avatar">' + (u.logged ? u.avatar : "?") + "</div>" +
+        '<div class="profile-info"><div class="profile-name">' + (u.logged ? u.nickname : "未登录") + "</div>" +
+        '<div class="profile-sub">' + (u.logged ? "已授权抖音账号 · 偏好已同步" : "登录后同步偏好与历史") + "</div></div>" +
+        '<div class="profile-action" onclick="App.' + (u.logged ? "go(\'account\')" : "login()") + '">' + (u.logged ? "账号管理" : "去登录") + "</div>" +
+      "</div>" +
+      '<div class="menu" style="margin-top:14px">' +
+        '<div class="menu-item" onclick="App.go(\'customshop\')"><span>自定义卡池</span><span class="menu-arrow">›</span></div>' +
+        '<div class="menu-item" onclick="App.go(\'settings\')"><span>设置</span><span class="menu-arrow">›</span></div>' +
+      "</div>" +
+      '<div class="placeholder-tip">今天吃什么 v1.0.0<br/>点餐抽店铺 · 做饭抽教程 · 视频分享做法</div>' +
+    "</div>";
+  }
+
+  function publishPage() {
+    const p = state.publish;
+    return '<div class="page-enter">' +
+      '<div class="form-group"><div class="form-label">标题</div>' +
+        '<input class="form-input" id="pubTitle" placeholder="给视频起个标题" maxlength="30" value="' + p.title + '" oninput="App.setPublish(\'title\', this.value)" /></div>' +
+      '<div class="form-group"><div class="form-label">菜名</div>' +
+        '<input class="form-input" id="pubDish" placeholder="视频做的菜，如：番茄炒蛋" maxlength="20" value="' + p.dish + '" oninput="App.setPublish(\'dish\', this.value)" /></div>' +
+      '<div class="form-group"><div class="form-label">视频</div>' +
+        '<div class="picker-box ' + (p.video ? "selected" : "") + '" onclick="App.pickVideo()">' +
+          "<span>🎬</span><span>" + (p.video ? p.video.name + " · " + p.video.duration + " · " + p.video.size : "选择视频（MP4 / WebM，时长＜60 分钟，≤2GB）") + "</span>" +
+        "</div></div>" +
+      '<div class="form-group"><div class="form-label">封面</div>' +
+        '<div class="picker-box ' + (p.cover ? "selected" : "") + '" onclick="App.pickCover()">' +
+          (p.cover ? '<div class="cover small" style="width:52px;height:52px;font-size:24px">' + p.cover.emoji + "</div>" : "<span>🖼</span>") +
+          "<span>" + (p.cover ? "已选择封面 · " + p.cover.name : "选择封面（JPG / PNG / WebP）") + "</span>" +
+        "</div></div>" +
+      '<button class="btn-primary" onclick="App.submitPublish()">提交审核</button>' +
+      '<div class="publish-tip">提交后进入后台审核，通过后将展示在视频页。</div>' +
+    "</div>";
+  }
+
+  function accountPage() {
+    const u = state.user;
+    return '<div class="page-enter">' +
+      '<div class="card"><div style="display:flex;align-items:center;gap:12px">' +
+        '<div class="avatar" style="background:#ffebee;color:#ff375f">' + (u.logged ? u.avatar : "?") + "</div>" +
+        '<div style="flex:1"><div class="title">' + (u.logged ? u.nickname : "未登录") + "</div>" +
+        '<div class="subtitle">' + (u.logged ? "已绑定抖音账号" : "登录后可同步偏好与浏览历史") + "</div></div>" +
+        '<span class="tag">' + (u.logged ? "已登录" : "未登录") + "</span>" +
+      "</div>" +
+      (u.logged ? "" : '<button class="btn-primary" onclick="App.login()">抖音授权登录</button>') +
+      "</div>" +
+      (u.logged ? '<div class="card" style="padding:0 16px">' +
+        '<div class="menu-item" onclick="App.syncProfile()"><span>同步抖音昵称与头像</span><span class="menu-arrow">›</span></div>' +
+        '<div class="menu-item" onclick="App.logout()"><span>退出登录</span><span class="menu-arrow">›</span></div>' +
+      "</div>" : "") +
+    "</div>";
+  }
+
+  function customShopPage() {
+    return '<div class="page-enter">' +
+      '<div class="card"><div class="title">添加店铺</div><div class="subtitle">加入卡池后，点餐抽取会优先考虑这些店铺。</div>' +
+        '<input class="form-input" id="customName" placeholder="店铺名称，如：楼下沙县小吃" style="margin-top:12px" />' +
+        '<input class="form-input" id="customAddr" placeholder="地址（选填）" style="margin-top:8px" />' +
+        '<button class="btn-primary" onclick="App.addCustomShop()">加入卡池</button>' +
+      "</div>" +
+      '<div id="customList">' + state.customShops.map((s) =>
+        '<div class="shop-mini"><div><div style="font-weight:600">' + s.name + '</div>' +
+        '<div style="color:#8a8f99;font-size:11px;margin-top:3px">' + (s.address || "未填写地址") + "</div></div>" +
+        '<span class="link-danger" onclick="App.removeCustomShop(' + s.id + ')">删除</span></div>').join("") +
+      "</div>" +
+      (state.customShops.length ? "" : '<div class="tip">还没有自定义店铺</div>') +
+    "</div>";
+  }
+
+  function settingsPage() {
+    return '<div class="page-enter"><div class="menu">' +
+      '<div class="menu-item" onclick="App.about()"><span>关于我们</span><span class="menu-arrow">›</span></div>' +
+    "</div></div>";
+  }
+
+  const PAGES = {
+    draw: drawPage, mall: mallPage, video: videoPage, me: mePage,
+    publish: publishPage, account: accountPage, customshop: customShopPage, settings: settingsPage
+  };
+
+  /* ================= 渲染 ================= */
+  function renderTabs() {
+    const items = [
+      { key: "draw", text: "抽取" },
+      { key: "mall", text: "商城" },
+      { key: "video", text: "视频" },
+      { key: "me", text: "我的" }
+    ];
+    tabbar.innerHTML = items.map((i) =>
+      '<div class="tab-item ' + (state.tab === i.key ? "active" : "") + '" onclick="App.switchTab(\'' + i.key + '\')">' +
+        ICON[i.key] + "<span>" + i.text + "</span></div>").join("");
+  }
+
+  function render() {
+    const page = currentPage();
+    navTitle.textContent = TITLES[page] || "今天吃什么";
+    navBack.classList.toggle("show", state.stack.length > 0);
+    tabbar.classList.toggle("hidden", state.stack.length > 0);
+    renderTabs();
+    screen.innerHTML = (PAGES[page] || drawPage)();
+    screen.scrollTop = 0;
+  }
+
+  /* ================= 交互 ================= */
+  const App = {
+    switchTab(key) {
+      if (state.stack.length) state.stack = [];
+      if (state.tab === key) return;
+      state.tab = key;
+      state.result = null;
+      render();
+      if (key === "mall") {
+        state.shopLoading = true;
+        render();
+        setTimeout(() => {
+          state.shopLoading = false;
+          state.location = state.location || LOCATION;
+          if (currentPage() === "mall") render();
+        }, 700);
+      }
+      if (key === "draw") App.locate(false);
+    },
+
+    go(page) {
+      state.stack.push(page);
+      render();
+    },
+
+    back() {
+      state.stack.pop();
+      render();
+    },
+
+    switchMode(mode) {
+      state.mode = mode;
+      state.result = null;
+      render();
+      if (mode === "meal" && !state.location) App.locate(false);
+    },
+
+    setCondition(value) {
+      state.condition = value;
+    },
+
+    locate(force) {
+      if (state.locating) return;
+      state.locating = true;
+      if (state.tab === "mall") state.shopLoading = true;
+      if (currentPage() === "draw" || currentPage() === "mall") render();
+      setTimeout(() => {
+        state.locating = false;
+        state.shopLoading = false;
+        state.location = LOCATION;
+        if (currentPage() === "draw" || currentPage() === "mall") render();
+        if (force) toast("已定位到 " + LOCATION.city + " · " + LOCATION.district);
+      }, 800);
+    },
+
+    draw() {
+      if (state.drawing) return;
+      if (state.mode === "meal" && !state.location) {
+        toast("请先完成定位");
+        return;
+      }
+      state.drawing = true;
+      state.result = null;
+      render();
+      setTimeout(() => {
+        state.drawing = false;
+        const cond = state.condition.trim();
+        if (state.mode === "meal") {
+          const shop = SHOPS[Math.floor(Math.random() * SHOPS.length)];
+          state.result = {
+            type: "shop",
+            shop,
+            explanation: cond
+              ? "根据你的条件「" + cond + "」，已从附近 " + SHOPS.length + " 家店中筛掉口味不符的选项，这家最合适。"
+              : "综合距离、评分与今日热度，为你抽中了这家。"
+          };
+        } else {
+          const dish = DISHES[Math.floor(Math.random() * DISHES.length)];
+          state.result = {
+            type: "dish",
+            dish,
+            explanation: cond
+              ? "结合「" + cond + "」，从 " + DISHES.length + " 道菜里挑出最匹配的一道，附上教程。"
+              : "根据你的口味偏好，抽中了这道菜，下面是可直接跟做的教程。"
+          };
+        }
+        render();
+      }, 900);
+    },
+
+    copyGroupon() {
+      toast("团购链接已复制到剪贴板");
+    },
+
+    setKeyword(value) {
+      state.keyword = value;
+      const kw = value.trim();
+      const list = VIDEOS.filter((v) => !kw || (v.title + v.dish).indexOf(kw) >= 0);
+      const box = document.getElementById("videoList");
+      if (!box) return;
+      box.innerHTML = list.length
+        ? list.map((v) =>
+            '<div class="video-card" onclick="App.playVideo(' + v.id + ",'" + v.title + "','" + v.duration + "','" + v.emoji + "')" + '">' +
+              '<div class="video-cover">' + v.emoji + "</div>" +
+              '<div class="video-info"><div class="video-title">' + v.title + "</div>" +
+              '<div class="video-meta"><span class="video-tag">' + v.dish + "</span> " + v.author + " · " + v.duration + "</div></div>" +
+            "</div>").join("")
+        : '<div class="tip">' + (kw ? "未找到相关视频" : "暂无视频") + "</div>";
+    },
+
+    playVideo(id, title, duration, emoji) {
+      const seconds = duration.split(":").reduce((acc, cur) => acc * 60 + Number(cur), 0);
+      state.player = { id, title, duration, emoji, seconds, played: 0, playing: true, timer: null };
+      drawPlayer();
+      state.player.timer = setInterval(() => {
+        const p = state.player;
+        if (!p || !p.playing) return;
+        p.played = Math.min(p.seconds, p.played + 1);
+        updatePlayerUI();
+        if (p.played >= p.seconds) {
+          p.playing = false;
+          updatePlayerUI();
+        }
+      }, 400);
+    },
+
+    togglePlay() {
+      if (!state.player) return;
+      state.player.playing = !state.player.playing;
+      updatePlayerUI();
+    },
+
+    closePlayer() {
+      if (state.player && state.player.timer) clearInterval(state.player.timer);
+      state.player = null;
+      overlay.innerHTML = "";
+    },
+
+    setPublish(key, value) {
+      state.publish[key] = value;
+    },
+
+    pickVideo() {
+      const options = [
+        { name: "番茄炒蛋教程.mp4", duration: "03:20", size: "86MB", seconds: 200, ok: true },
+        { name: "红烧肉完整版.mp4", duration: "18:45", size: "620MB", seconds: 1125, ok: true },
+        { name: "长视频素材.mp4", duration: "75:10", size: "2.1GB", seconds: 4510, ok: false }
+      ];
+      openDialog(
+        '<div class="dialog-title">模拟选择视频</div>' +
+        '<div class="dialog-body" style="margin-top:8px;color:#8a8f99;font-size:12px">演示环境使用示例文件代替系统相册</div>' +
+        options.map((o, i) =>
+          '<div class="option-item" onclick="App.chooseVideoOption(' + i + ')"><span>🎬 ' + o.name + '</span>' +
+          '<span class="option-meta">' + o.duration + " · " + o.size + "</span></div>").join("") +
+        '<div class="dialog-actions"><button class="dialog-btn cancel" onclick="App.closeModal()">取消</button></div>'
+      );
+      window.__videoOptions = options;
+    },
+
+    chooseVideoOption(index) {
+      const option = (window.__videoOptions || [])[index];
+      if (!option) return;
+      if (!option.ok) {
+        closeOverlay();
+        openDialog(
+          '<div class="dialog-title">无法选择视频</div>' +
+          '<div class="dialog-body">视频时长需小于 60 分钟，当前约 75 分钟，请重新选择。</div>' +
+          '<div class="dialog-actions"><button class="dialog-btn single" onclick="App.closeModal()">我知道了</button></div>'
+        );
+        return;
+      }
+      state.publish.video = option;
+      closeOverlay();
+      render();
+      toast("视频已选择");
+    },
+
+    pickCover() {
+      const covers = [
+        { name: "封面-番茄炒蛋", emoji: "🍅" },
+        { name: "封面-红烧肉", emoji: "🍖" },
+        { name: "封面-清蒸鱼", emoji: "🐟" }
+      ];
+      window.__coverOptions = covers;
+      openDialog(
+        '<div class="dialog-title">模拟选择封面</div>' +
+        covers.map((c, i) =>
+          '<div class="option-item" onclick="App.chooseCoverOption(' + i + ')"><span>' + c.emoji + " " + c.name + '</span><span class="option-meta">JPG</span></div>').join("") +
+        '<div class="dialog-actions"><button class="dialog-btn cancel" onclick="App.closeModal()">取消</button></div>'
+      );
+    },
+
+    chooseCoverOption(index) {
+      const cover = (window.__coverOptions || [])[index];
+      if (!cover) return;
+      state.publish.cover = cover;
+      closeOverlay();
+      render();
+      toast("封面已选择");
+    },
+
+    submitPublish() {
+      if (!state.user.logged) {
+        toast("请先登录后再发布");
+        return;
+      }
+      const p = state.publish;
+      if (!p.title.trim()) { toast("请输入标题"); return; }
+      if (!p.video) { toast("请选择视频"); return; }
+      if (!p.cover) { toast("请选择封面"); return; }
+      if (!p.dish.trim()) { toast("请输入菜名"); return; }
+      openDialog(
+        '<div class="dialog-title">视频上传中</div>' +
+        '<div class="dialog-body"><div class="progress" style="background:#f0f2f5"><span id="uploadBar" style="width:0%"></span></div>' +
+        '<div style="margin-top:8px;font-size:12px;color:#8a8f99;text-align:right" id="uploadPct">0%</div></div>'
+      );
+      let pct = 0;
+      const timer = setInterval(() => {
+        pct = Math.min(100, pct + 8);
+        const bar = document.getElementById("uploadBar");
+        const label = document.getElementById("uploadPct");
+        if (bar) bar.style.width = pct + "%";
+        if (label) label.textContent = pct + "%";
+        if (pct >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            closeOverlay();
+            state.publish = { title: "", dish: "", video: null, cover: null };
+            state.stack = [];
+            state.tab = "video";
+            render();
+            toast("已提交审核，通过后将展示在视频页");
+          }, 280);
+        }
+      }, 80);
+    },
+
+    login() {
+      if (state.user.logged) { toast("已登录"); return; }
+      openDialog(
+        '<div class="dialog-title">抖音授权登录</div>' +
+        '<div class="dialog-body">原型演示：点击同意后将模拟授权抖音昵称与头像。</div>' +
+        '<div class="dialog-actions">' +
+          '<button class="dialog-btn cancel" onclick="App.closeModal()">取消</button>' +
+          '<button class="dialog-btn ok" onclick="App.confirmLogin()">同意授权</button>' +
+        "</div>"
+      );
+    },
+
+    confirmLogin() {
+      state.user = { logged: true, nickname: "小食光", avatar: "🙂" };
+      closeOverlay();
+      render();
+      toast("登录成功");
+    },
+
+    syncProfile() {
+      toast("抖音昵称与头像已同步");
+    },
+
+    logout() {
+      openDialog(
+        '<div class="dialog-title">退出登录</div>' +
+        '<div class="dialog-body">退出后需要重新授权才能发布视频。</div>' +
+        '<div class="dialog-actions">' +
+          '<button class="dialog-btn cancel" onclick="App.closeModal()">取消</button>' +
+          '<button class="dialog-btn ok" onclick="App.confirmLogout()">退出</button>' +
+        "</div>"
+      );
+    },
+
+    confirmLogout() {
+      state.user = { logged: false, nickname: "", avatar: "" };
+      closeOverlay();
+      render();
+      toast("已退出登录");
+    },
+
+    addCustomShop() {
+      const nameEl = document.getElementById("customName");
+      const addrEl = document.getElementById("customAddr");
+      const name = (nameEl.value || "").trim();
+      if (!name) { toast("请输入店铺名称"); return; }
+      state.customShops.push({ id: Date.now(), name, address: (addrEl.value || "").trim() });
+      render();
+      toast("已加入卡池");
+    },
+
+    removeCustomShop(id) {
+      openDialog(
+        '<div class="dialog-title">删除店铺</div>' +
+        '<div class="dialog-body">确定将该店铺移出卡池吗？</div>' +
+        '<div class="dialog-actions">' +
+          '<button class="dialog-btn cancel" onclick="App.closeModal()">取消</button>' +
+          '<button class="dialog-btn ok" onclick="App.confirmRemoveShop(' + id + ')">删除</button>' +
+        "</div>"
+      );
+    },
+
+    confirmRemoveShop(id) {
+      state.customShops = state.customShops.filter((s) => s.id !== id);
+      closeOverlay();
+      render();
+      toast("已删除");
+    },
+
+    about() {
+      openDialog(
+        '<div class="dialog-title">关于我们</div>' +
+        '<div class="dialog-body">今天吃什么 v1.0.0<br/>点餐抽店铺、做饭抽教程、视频分享做法。<br/><br/>本页为可交互原型，数据均为演示数据。</div>' +
+        '<div class="dialog-actions"><button class="dialog-btn single" onclick="App.closeModal()">知道了</button></div>'
+      );
+    },
+
+    closeModal() {
+      overlay.innerHTML = "";
+    },
+
+    closeOverlay
+  };
+
+  function drawPlayer() {
+    const p = state.player;
+    overlay.innerHTML =
+      '<div class="player-mask" onclick="App.closePlayer()">' +
+        '<div class="player-box" onclick="event.stopPropagation()">' +
+          '<div class="player-stage" onclick="App.togglePlay()">' + p.emoji +
+            '<div class="big-play" id="bigPlay">' + (p.playing ? "❚❚" : "▶") + "</div>" +
+          "</div>" +
+          '<div class="player-controls">' +
+            '<div class="player-title">' + p.title + "</div>" +
+            '<div class="progress-row"><div class="progress"><span id="playBar"></span></div>' +
+              '<span class="time" id="playTime">0:00 / ' + p.duration + "</span></div>" +
+            '<div class="player-close" onclick="App.closePlayer()">关闭</div>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    updatePlayerUI();
+  }
+
+  function updatePlayerUI() {
+    const p = state.player;
+    if (!p) return;
+    const bar = document.getElementById("playBar");
+    const time = document.getElementById("playTime");
+    const big = document.getElementById("bigPlay");
+    if (bar) bar.style.width = (p.seconds ? (p.played / p.seconds) * 100 : 0) + "%";
+    if (time) time.textContent = Math.floor(p.played / 60) + ":" + pad(p.played % 60) + " / " + p.duration;
+    if (big) big.textContent = p.playing ? "❚❚" : "▶";
+  }
+
+  /* ================= 时钟 ================= */
+  function syncClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent = now.getHours() + ":" + pad(now.getMinutes());
+  }
+  syncClock();
+  setInterval(syncClock, 30000);
+
+  /* ================= 启动 ================= */
+  window.App = App;
+  render();
+  App.locate(false);
+})();
+</script>
+</body>
+</html>

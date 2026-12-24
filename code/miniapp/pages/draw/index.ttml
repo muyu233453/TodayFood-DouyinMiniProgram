@@ -1,0 +1,69 @@
+<view class="container">
+  <view class="hero">
+    <view class="hero-title">今天吃什么？</view>
+    <view class="hero-sub">选个模式，剩下的交给我们</view>
+  </view>
+
+  <view class="mode-switch">
+    <view class="mode-item {{mode === 'meal' ? 'active' : ''}}" bindtap="switchMode" data-mode="meal">点餐</view>
+    <view class="mode-item {{mode === 'cook' ? 'active' : ''}}" bindtap="switchMode" data-mode="cook">做饭</view>
+  </view>
+
+  <view class="card">
+    <view class="title">{{mode === 'meal' ? '今天想吃什么' : '今天想做什么'}}</view>
+    <view class="subtitle">{{mode === 'meal' ? '先定位当前城市，再输入状态、忌口或心情' : '输入状态、忌口或心情，直接开抽'}}</view>
+    <view tt:if="{{mode === 'meal'}}" class="location-row" bindtap="chooseLocation">
+      <text>当前位置</text>
+      <text class="location-value">{{locating ? '定位中…' : locationText}}</text>
+    </view>
+    <view tt:if="{{mode === 'meal' && locationAddress}}" class="location-address">{{locationAddress}}</view>
+    <textarea
+      class="condition-input"
+      value="{{condition}}"
+      placeholder="说说你的条件（选填）"
+      maxlength="60"
+      bindinput="onConditionInput"
+    />
+    <button class="btn-primary" bindtap="onDraw">{{drawing ? '抽取中…' : (result && (result.shop || result.dishId) ? '再抽一次' : '开始抽取')}}</button>
+  </view>
+
+  <view tt:if="{{result && result.shop}}" class="card result-card">
+    <view class="result-badge">{{result.shop.source === 'custom' ? '自定义' : '抽中了'}}</view>
+    <view tt:if="{{result.explanation}}" class="result-explanation">{{result.explanation}}</view>
+    <image tt:if="{{result.shop.coverUrl}}" class="result-cover" src="{{result.shop.coverUrl}}" mode="aspectFill" />
+    <view class="result-name">{{result.shop.name}}</view>
+    <view class="result-address">{{result.shop.address}}</view>
+    <view class="result-meta">
+      <text class="result-distance">距你 {{result.shop.distanceText}}</text>
+      <text class="result-total">附近共 {{result.totalShops}} 家</text>
+    </view>
+    <button tt:if="{{result.shop.grouponShopUrl}}" class="btn-ghost" bindtap="openGroupon">复制团购链接</button>
+  </view>
+
+  <view tt:if="{{result && result.dishId}}" class="card result-card">
+    <view class="result-badge">抽中了</view>
+    <view tt:if="{{result.explanation}}" class="result-explanation">{{result.explanation}}</view>
+    <image tt:if="{{result.tutorials[0].coverUrl}}" class="result-cover" src="{{result.tutorials[0].coverUrl}}" mode="aspectFill" />
+    <view class="result-name">{{result.dishName}}</view>
+    <view class="result-total">共 {{result.totalTutorials}} 个教程</view>
+    <view class="cook-tutorials">
+      <view class="cook-tutorial" tt:for="{{result.tutorials}}" tt:key="id" bindtap="onPlayTutorial" data-id="{{item.id}}">
+        <image tt:if="{{item.coverUrl}}" class="cook-tutorial-cover" src="{{item.coverUrl}}" mode="aspectFill" />
+        <view class="cook-tutorial-info">
+          <view class="cook-tutorial-title">{{item.title}}</view>
+          <view class="cook-tutorial-meta">{{item.authorName || '运营'}}</view>
+        </view>
+        <view class="cook-tutorial-play">▶</view>
+      </view>
+    </view>
+  </view>
+
+  <view tt:if="{{showPlayer && playing}}" class="player-mask" bindtap="closePlayer">
+    <view class="player-box" catchtap="noop">
+      <video class="player" src="{{playing.videoUrl}}" poster="{{playing.coverUrl}}" autoplay controls object-fit="contain"></video>
+      <view class="player-title">{{playing.title}}</view>
+    </view>
+  </view>
+
+  <privacy-popup />
+</view>

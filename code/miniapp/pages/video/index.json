@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "视频",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/index"
+  }
+}

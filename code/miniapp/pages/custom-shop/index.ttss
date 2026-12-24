@@ -1,0 +1,84 @@
+.header-tip {
+  margin-bottom: 20rpx;
+  padding: 0 8rpx;
+  font-size: 24rpx;
+  color: #8a8f99;
+  line-height: 1.5;
+}
+
+.add-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.field {
+  height: 80rpx;
+  padding: 0 24rpx;
+  border-radius: 12rpx;
+  background: #f8f9fb;
+  font-size: 28rpx;
+}
+
+.tip {
+  padding: 80rpx 0;
+  text-align: center;
+  color: #8a8f99;
+  font-size: 26rpx;
+}
+
+.empty {
+  padding: 100rpx 40rpx;
+  text-align: center;
+  color: #6b7280;
+  font-size: 28rpx;
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 20rpx;
+  padding-bottom: 60rpx;
+}
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx;
+}
+
+.shop-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.shop-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #303133;
+}
+
+.shop-address {
+  font-size: 24rpx;
+  color: #8a8f99;
+  word-break: break-all;
+}
+
+.shop-remark {
+  font-size: 24rpx;
+  color: #a3a9b3;
+}
+
+.shop-del {
+  flex-shrink: 0;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: #ffebee;
+  color: #ff375f;
+  font-size: 24rpx;
+}

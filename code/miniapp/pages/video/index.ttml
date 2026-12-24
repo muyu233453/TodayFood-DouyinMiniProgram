@@ -1,0 +1,42 @@
+<view class="container">
+  <view class="search-bar">
+    <input class="search-input" value="{{keyword}}" placeholder="搜索视频标题" bindinput="onSearchInput" />
+  </view>
+
+  <view tt:if="{{loading && !list.length}}" class="tip">加载中…</view>
+  <view tt:elif="{{!list.length}}" class="empty">
+    <view>{{keyword ? '未找到相关视频' : '暂无视频'}}</view>
+    <view tt:if="{{!keyword}}" class="empty-sub">点击下方“发布”上传第一个教程视频吧</view>
+  </view>
+  <view tt:else class="video-list">
+    <view class="video-card" tt:for="{{list}}" tt:key="id" bindtap="onPlay" data-id="{{item.id}}">
+      <image tt:if="{{item.coverUrl}}" class="video-cover" src="{{item.coverUrl}}" mode="aspectFill" />
+      <view tt:else class="video-cover video-cover-empty"></view>
+      <view class="video-info">
+        <view class="video-name">{{item.title}}</view>
+        <view class="video-meta">{{item.dishName}}{{item.authorName ? ' · ' + item.authorName : ''}}</view>
+      </view>
+    </view>
+    <view tt:if="{{finished && list.length}}" class="tip">没有更多了</view>
+  </view>
+
+  <view tt:if="{{showPlayer && playing}}" class="player-mask" bindtap="closePlayer">
+    <view class="player-box" catchtap="noop">
+      <video
+        class="player"
+        src="{{playing.videoUrl}}"
+        poster="{{playing.coverUrl}}"
+        autoplay
+        controls
+        object-fit="contain"
+      ></video>
+      <view class="player-title">{{playing.title}}</view>
+    </view>
+  </view>
+
+  <view class="publish-footer">
+    <button class="publish-main-btn" bindtap="goPublish">＋ 发布教程视频</button>
+  </view>
+
+  <privacy-popup />
+</view>

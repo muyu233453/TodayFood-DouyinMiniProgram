@@ -1,0 +1,24 @@
+<view class="container">
+  <view class="profile">
+    <image tt:if="{{user && user.avatarUrl}}" class="avatar avatar-image" src="{{user.avatarUrl}}" mode="aspectFill" />
+    <view tt:else class="avatar">{{user ? '吃' : '未'}}</view>
+    <view class="profile-info">
+      <view class="profile-name">{{user ? user.nickname : '未登录'}}</view>
+      <view class="profile-sub">{{user ? '已授权抖音账号' : '登录后同步偏好与历史'}}</view>
+    </view>
+    <view class="profile-action" bindtap="onAccountTap">{{user ? (profileIncomplete ? '同步资料' : '账号管理') : '去登录'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="menu-item" bindtap="goCustomShop">
+      <text>自定义卡池</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goSettings">
+      <text>设置</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <privacy-popup />
+</view>

@@ -1,0 +1,98 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: today-eat-server
+  config:
+    # 本地密钥与第三方 API Key 放在 server 目录下的 .env（不提交到版本库）
+    import: optional:file:.env[.properties]
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:13307/today_eat?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:today_eat}
+    password: ${DB_PASSWORD:TodayEat@2026}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 3000
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6380}
+      password: ${REDIS_PASSWORD:TodayEat@2026}
+      database: 0
+      timeout: 3s
+  servlet:
+    multipart:
+      max-file-size: 2048MB
+      max-request-size: 2100MB
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: always
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+app:
+  draw-radius-km: 3
+  history-limit: 100
+  page-size: 20
+  tutorial-tab-enabled: false
+  map:
+    amap-key: ${AMAP_KEY:}
+  douyin:
+    appid: ${DOUYIN_APPID:tt56fa2047c88bc22101}
+    secret: ${DOUYIN_SECRET:}
+  agent:
+    url: ${AGENT_URL:http://127.0.0.1:8090}
+  avatar-codes:
+    - cat
+    - panda
+    - fox
+    - rabbit
+    - bear
+    - tiger
+    - frog
+    - chick
+    - penguin
+    - koala
+    - pig
+    - octopus
+  jwt:
+    secret: ${JWT_SECRET:today-eat-dev-secret-key-change-in-production-2026}
+    user-ttl: 7d
+    admin-ttl: 2h
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9002}
+    access-key: ${MINIO_ACCESS_KEY:todayeat}
+    secret-key: ${MINIO_SECRET_KEY:TodayEat@2026}
+    bucket: ${MINIO_BUCKET:today-eat}
+    # 对外访问地址前缀；留空自动使用上传请求的域名（真机调试无需改配置）
+    public-base-url: ${APP_MEDIA_BASE_URL:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
+  level:
+    com.todayeat: info

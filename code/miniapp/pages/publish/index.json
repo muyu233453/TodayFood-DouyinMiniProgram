@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "发布教程",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/index"
+  }
+}
